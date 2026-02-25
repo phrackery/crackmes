@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crackme Collection - Educational Reverse Engineering</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00ff88;
+            --secondary: #00cc6a;
+            --dark: #0a0a0a;
+            --darker: #050505;
+            --light: #e0e0e0;
+            --accent: #ff6b35;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --danger: #f44336;
+            --info: #2196f3;
+            --beginner: #4caf50;
+            --intermediate: #ff9800;
+            --advanced: #f44336;
+            --expert: #9c27b0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--primary);
+            animation: matrix-fall 10s linear infinite;
+            white-space: nowrap;
+        }
+
+        @keyframes matrix-fall {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100vh); }
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--dark) 0%, #1a1a2e 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            border-bottom: 2px solid var(--primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: scanline 3s linear infinite;
+        }
+
+        @keyframes scanline {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.05);
+            border-bottom: 1px solid rgba(0, 255, 136, 0.2);
+            flex-wrap: wrap;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Difficulty Filter */
+        .filter-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1.5rem;
+            border: 2px solid var(--primary);
+            background: transparent;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .filter-btn:hover,
+        .filter-btn.active {
+            background: var(--primary);
+            color: var(--dark);
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+
+        /* Crackme Grid */
+        .crackme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Crackme Card */
+        .crackme-card {
+            background: linear-gradient(145deg, var(--dark) 0%, #151515 100%);
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .crackme-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .crackme-card:hover::before {
+            opacity: 1;
+        }
+
+        .crackme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 255, 136, 0.2);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .level-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .level-beginner { background: var(--beginner); color: #000; }
+        .level-intermediate { background: var(--intermediate); color: #000; }
+        .level-advanced { background: var(--advanced); color: #fff; }
+        .level-expert { background: var(--expert); color: #fff; }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--light);
+        }
+
+        .card-subtitle {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .techniques {
+            margin-bottom: 1rem;
+        }
+
+        .techniques-title {
+            font-size: 0.85rem;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .technique-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .technique-tag {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--primary);
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        /* Hint System */
+        .hint-box {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+        }
+
+        .hint-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            color: #ffc107;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .hint-header:hover {
+            color: #ffcd38;
+        }
+
+        .hint-count {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .hint-list {
+            margin-top: 0.5rem;
+        }
+
+        .hint-item {
+            padding: 0.5rem;
+            margin: 0.25rem 0;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 4px;
+            font-size: 0.8rem;
+            color: #ccc;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .hint-item:hover {
+            background: rgba(255, 193, 7, 0.15);
+        }
+
+        .hint-item.revealed {
+            color: #ffc107;
+        }
+
+        .hint-item.revealed::before {
+            content: "✓ ";
+        }
+
+        .serial-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: monospace;
+            font-size: 0.9rem;
+        }
+
+        .serial-label {
+            color: #666;
+            font-size: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .serial-value {
+            color: var(--success);
+            word-break: break-all;
+        }
+
+        .flag-value {
+            color: var(--accent);
+            word-break: break-all;
+        }
+
+        /* Spoiler/Answer hiding styles */
+        .spoiler-container {
+            position: relative;
+        }
+
+        .spoiler-content {
+            filter: blur(8px);
+            user-select: none;
+            opacity: 0.3;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .spoiler-content.preserve-spaces {
+            white-space: pre;
+            font-family: monospace;
+        }
+
+        .spoiler-content:hover {
+            filter: blur(4px);
+            opacity: 0.5;
+        }
+
+        .spoiler-content.revealed {
+            filter: blur(0);
+            user-select: text;
+            opacity: 1;
+            cursor: text;
+        }
+
+        .spoiler-hint {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--primary);
+            font-size: 0.8rem;
+            opacity: 0.8;
+            pointer-events: none;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: bold;
+        }
+
+        .spoiler-content.revealed + .spoiler-hint {
+            display: none;
+        }
+
+        .btn-hint {
+            background: rgba(255, 193, 7, 0.2);
+            color: #ffc107;
+            border: 1px solid rgba(255, 193, 7, 0.5);
+        }
+
+        .btn-hint:hover {
+            background: rgba(255, 193, 7, 0.4);
+        }
+
+        .card-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-primary:hover {
+            background: var(--secondary);
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Resources Section */
+        .resources-section {
+            background: linear-gradient(145deg, var(--dark) 0%, #151515 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+        }
+
+        .section-title {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .resources-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .resource-category {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .resource-category h3 {
+            color: var(--secondary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            margin-bottom: 0.5rem;
+            padding-left: 1rem;
+            position: relative;
+        }
+
+        .resource-list li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+        }
+
+        .resource-list a {
+            color: var(--light);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .resource-list a:hover {
+            color: var(--primary);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: var(--dark);
+            border-top: 1px solid rgba(0, 255, 136, 0.2);
+            margin-top: 2rem;
+        }
+
+        footer p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            border: 2px solid var(--primary);
+            border-radius: 12px;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(0, 255, 136, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(145deg, var(--darker) 0%, var(--dark) 100%);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--light);
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .code-block {
+            background: #1a1a1a;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-comment {
+            color: #6a9955;
+        }
+
+        .code-keyword {
+            color: #569cd6;
+        }
+
+        .code-string {
+            color: #ce9178;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .crackme-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                gap: 1rem;
+            }
+
+            .stat-value {
+                font-size: 1.5rem;
+            }
+
+            .container {
+                padding: 1rem 0.5rem;
+            }
+
+            .crackme-card {
+                margin: 0 0.5rem;
+            }
+
+            .filter-bar {
+                padding: 0 0.5rem;
+            }
+
+            .filter-btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .card-footer {
+                flex-direction: column;
+            }
+
+            .card-footer .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        /* Extra small screens (iPhone SE, etc) */
+        @media (max-width: 380px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .subtitle {
+                font-size: 0.9rem;
+            }
+
+            .stat-value {
+                font-size: 1.2rem;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+            }
+
+            .technique-tag {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Scrollbar Styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--darker);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary);
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation" id="matrix-bg"></div>
+
+    <header>
+        <h1>🔐 CRACKME COLLECTION</h1>
+        <p class="subtitle">18 Progressive Levels of Reverse Engineering Challenges<br>From Beginner to Expert • Based on Real-World Techniques</p>
+    </header>
+
+    <div class="stats-bar">
+        <div class="stat">
+            <div class="stat-value" id="level-count">18</div>
+            <div class="stat-label">Levels</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">50+</div>
+            <div class="stat-label">Techniques</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">18</div>
+            <div class="stat-label">Crackmes</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Spoiler Notice -->
+        <div style="background: rgba(0, 255, 136, 0.05); border: 1px solid rgba(0, 255, 136, 0.3); border-radius: 8px; padding: 1rem; margin-bottom: 1.5rem; text-align: center;">
+            <p style="margin: 0; color: var(--light);">
+                <strong style="color: var(--primary);">🔒 Answers Hidden:</strong> 
+                Valid serials and flags are blurred to encourage learning. 
+                <strong style="color: var(--primary); cursor: pointer;" onclick="revealAllSpoilers()">Click here to reveal all</strong> 
+                or click individual answers to see them.
+            </p>
+        </div>
+
+        <!-- Difficulty Filter -->
+        <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All Levels</button>
+            <button class="filter-btn" data-filter="beginner">Beginner</button>
+            <button class="filter-btn" data-filter="intermediate">Intermediate</button>
+            <button class="filter-btn" data-filter="advanced">Advanced</button>
+            <button class="filter-btn" data-filter="expert">Expert</button>
+            <button class="filter-btn" style="background: rgba(255, 107, 53, 0.2); border-color: var(--accent); color: var(--accent);" onclick="revealAllSpoilers()">🔓 Reveal All</button>
+        </div>
+
+        <!-- Crackme Grid -->
+        <div class="crackme-grid" id="crackme-grid">
+            <!-- Cards will be populated by JavaScript -->
+        </div>
+
+        <!-- Learning Resources -->
+        <div class="resources-section" id="resources">
+            <h2 class="section-title">📚 Learning Resources</h2>
+            <div class="resources-grid">
+                <div class="resource-category">
+                    <h3>Getting Started</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://github.com/0xZ0F/" target="_blank">Z0F Reverse Engineering Guide</a></li>
+                        <li><a href="https://www.youtube.com/@OALabs" target="_blank">@OALabs YouTube Channel</a></li>
+                    </ul>
+                </div>
+                <div class="resource-category">
+                    <h3>Tools &amp; Software</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://ghidra-sre.org/" target="_blank">Ghidra (Free NSA Tool)</a></li>
+                        <li><a href="https://hex-rays.com/ida-free/" target="_blank">IDA Free</a></li>
+                        <li><a href="https://x64dbg.com/" target="_blank">x64dbg Debugger</a></li>
+                        <li><a href="https://angr.io/" target="_blank">angr Binary Analysis</a></li>
+                    </ul>
+                </div>
+                <div class="resource-category">
+                    <h3>Advanced Topics</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://www.unicorn-engine.org/" target="_blank">Unicorn Engine</a></li>
+                        <li><a href="https://github.com/Z3Prover/z3" target="_blank">Z3 Theorem Prover</a></li>
+                        <li><a href="https://research.openanalysis.net/" target="_blank">OALabs Research</a></li>
+                        <li><a href="https://anti-debug.checkpoint.com/" target="_blank">Anti-Debug Reference</a></li>
+                    </ul>
+                </div>
+                <div class="resource-category">
+                    <h3>Communities</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://www.reddit.com/r/ReverseEngineering/" target="_blank">r/ReverseEngineering</a> - Main RE subreddit</li>
+                        <li><a href="https://reverseengineering.stackexchange.com/" target="_blank">Reverse Engineering Stack Exchange</a></li>
+                    </ul>
+                </div>
+                <div class="resource-category">
+                    <h3>Content Creators</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://www.youtube.com/@LiveOverflow" target="_blank">@LiveOverflow</a> - Reverse engineering tutorials</li>
+                        <li><a href="https://www.youtube.com/@OALabs" target="_blank">@OALabs</a> - Malware analysis & RE</li>
+                        <li><a href="https://www.youtube.com/@stacksmashing" target="_blank">@stacksmashing</a> - Hardware hacking & RE</li>
+                        <li><a href="https://www.youtube.com/@LowLevelTV" target="_blank">@Low Level</a> - Software security courses</li>
+                        <li><a href="https://www.youtube.com/@Stodachon" target="_blank">@Stodachon</a> - x64dbg tutorials</li>
+                        <li><a href="https://www.youtube.com/c/MalwareAnalysisForHedgehogs" target="_blank">@MalwareAnalysisForHedgehogs</a> - Hedgehog</li>
+                        <li><a href="https://www.youtube.com/@ReversingHub" target="_blank">@ReversingHub</a> - RE tutorials</li>
+                        <li><a href="https://www.youtube.com/@lauriewired" target="_blank">@LaurieWired</a> - iOS & mobile RE</li>
+                        <li><a href="https://www.youtube.com/channel/UCfJ9rcyHeYzGbWFdEq9jVJA" target="_blank">@Patrick Wardle</a> - macOS security</li>
+                        <li><a href="https://www.youtube.com/c/joegrand" target="_blank">@Joe Grand</a> - Hardware hacking</li>
+                        <li><a href="https://www.youtube.com/@invokereversing" target="_blank">@Invoke RE</a> - IDA Pro tutorials</li>
+                        <li><a href="https://www.youtube.com/user/gynvaelcoldwind" target="_blank">@GynvaelColdwind</a> - CTFs & security</li>
+                    </ul>
+                </div>
+                <div class="resource-category">
+                    <h3>Follow on X/Twitter</h3>
+                    <ul class="resource-list">
+                        <li><a href="https://twitter.com/LiveOverflow" target="_blank">@LiveOverflow</a></li>
+                        <li><a href="https://twitter.com/LaurieWired" target="_blank">@LaurieWired</a></li>
+                        <li><a href="https://twitter.com/patrickwardle" target="_blank">@patrickwardle</a> - Objective-See</li>
+                    </ul>
+                </div>
+                <div class="resource-category" style="grid-column: 1 / -1;">
+                    <h3>Video Tutorials</h3>
+                    <p style="color: #888; font-size: 0.9rem; margin-bottom: 1rem;">
+                        These tutorials teach the concepts used in our crackmes. They are not specific to any particular level but will help you learn the techniques needed to solve them.
+                    </p>
+                    <ul class="resource-list" id="video-tutorials-list">
+                        <noscript>
+                            <li><a href="https://www.youtube.com/watch?v=28JHPOUZvDw" target="_blank">Reverse Engineering Introduction - LiveOverflow</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=fTGTnrgjuGA" target="_blank">Ghidra Tutorial - stacksmashing</a></li>
+                            <li><a href="https://www.youtube.com/watch?v=adAr0KBJm4U" target="_blank">Reverse Engineering Setup - OALabs</a></li>
+                        </noscript>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Created for educational purposes</p>
+        <p>Valid Serials and flags are provided for learning purposes</p>
+    </footer>
+
+    <!-- Modal for source code -->
+    <div class="modal" id="source-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modal-title">Source Code</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <pre class="code-block" id="modal-code"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Technique explanations database
+        const techniqueExplanations = {
+            "strings command": {
+                title: "Strings Command",
+                description: "The 'strings' command extracts printable text from binary files. It's often the first tool used in reverse engineering to find hardcoded passwords, URLs, error messages, and other readable data embedded in executables.",
+                usage: "Usage: strings [options] <binary_file>",
+                example: "Example: strings crackme1 | grep -i password"
+            },
+            "Static Analysis": {
+                title: "Static Analysis",
+                description: "Static analysis examines code without executing it. This includes disassembling binaries, examining file headers, looking at imports/exports, and analyzing code structure. Tools include IDA Pro, Ghidra, and objdump.",
+                usage: "Tools: IDA Pro, Ghidra, Binary Ninja, radare2",
+                example: "Approach: Disassemble → Identify functions → Find validation logic"
+            },
+            "Hex Editor": {
+                title: "Hex Editor",
+                description: "A hex editor displays and allows editing of raw binary data in hexadecimal format. Essential for viewing file structures, examining non-text data, and patching binaries.",
+                usage: "Tools: xxd, hexdump, 010 Editor, HxD",
+                example: "Example: xxd -l 64 crackme1 (show first 64 bytes)"
+            },
+            "Debugger": {
+                title: "Debugger",
+                description: "Debuggers allow you to execute programs step-by-step, set breakpoints, inspect memory and registers, and modify execution flow. Essential for dynamic analysis when static analysis isn't enough.",
+                usage: "Tools: GDB, LLDB, x64dbg, OllyDbg",
+                example: "GDB commands: break, run, step, print, continue"
+            },
+            "Constraint Solving": {
+                title: "Constraint Solving",
+                description: "When programs check multiple conditions (constraints), you can use mathematical approaches or automated tools (like Z3) to find inputs that satisfy all conditions simultaneously.",
+                usage: "Tools: Z3 Theorem Prover, angr",
+                example: "Example: Solve (x + y = 10) AND (x * y = 21)"
+            },
+            "Pattern Recognition": {
+                title: "Pattern Recognition",
+                description: "Identifying common patterns in code, data structures, or algorithms. Includes recognizing encryption algorithms, standard library functions, compiler patterns, and malware signatures.",
+                usage: "Skills: Experience, documentation review, signature databases",
+                example: "Example: Recognizing AES by its S-box constants"
+            },
+            "Case-Sensitive Matching": {
+                title: "Case-Sensitive Matching",
+                description: "String comparisons that distinguish between uppercase and lowercase letters. In C, strcmp() is case-sensitive while strcasecmp() is not. Case sensitivity is critical for exact matching.",
+                usage: "C Functions: strcmp() vs strcasecmp()",
+                example: "'ABC' != 'abc' in case-sensitive comparison"
+            },
+            "Exact String Comparison": {
+                title: "Exact String Comparison",
+                description: "Comparing strings for exact equality, character by character. Used in password validation, serial key checks, and authentication. Often implemented with strcmp() or memcmp().",
+                usage: "C Functions: strcmp(), memcmp()",
+                example: "Returns 0 only if strings are identical"
+            },
+            "Format Analysis": {
+                title: "Format Analysis",
+                description: "Examining the structure and pattern of data - length, delimiters, character types, positions. Common in protocol analysis, file format reverse engineering, and serial key validation.",
+                usage: "Approach: Identify length, delimiters, valid characters",
+                example: "Format: XXXX-YYYY-ZZZZ (4-4-4 with dashes)"
+            },
+            "Character Type Checking": {
+                title: "Character Type Checking",
+                description: "Validating that characters are of expected types - alphabetic, numeric, alphanumeric, or specific symbols. Uses functions like isdigit(), isalpha(), isalnum().",
+                usage: "C Functions: isdigit(), isalpha(), isalnum(), ispunct()",
+                example: "Check: all chars in segment are digits"
+            },
+            "Position Validation": {
+                title: "Position Validation",
+                description: "Checking that specific characters appear at required positions in a string. Used in format validation, checksums, and structured data like serial numbers.",
+                usage: "Approach: serial[pos] == expected_char",
+                example: "Check: serial[4] == '-' (dash at position 4)"
+            },
+            "Arithmetic Patterns": {
+                title: "Arithmetic Patterns",
+                description: "Mathematical relationships between values - arithmetic sequences, geometric progressions, Fibonacci, checksums. Reversers derive formulas from observed values.",
+                usage: "Math: Sequences, series, modular arithmetic",
+                example: "Pattern: each value = previous + increment"
+            },
+            "Sequential Dependencies": {
+                title: "Sequential Dependencies",
+                description: "When each step or value depends on the previous one. Creates a chain that must be solved sequentially - cannot skip ahead without solving earlier steps.",
+                usage: "Approach: Trace step-by-step, build dependency graph",
+                example: "Value2 depends on Value1, Value3 on Value2..."
+            },
+            "Progressive Logic": {
+                title: "Progressive Logic",
+                description: "Validation that builds up complexity - starting simple and adding more conditions. Each layer must pass before reaching the next. Common in multi-stage authentication.",
+                usage: "Approach: Map the progression, solve incrementally",
+                example: "Layer 1: Length → Layer 2: Format → Layer 3: Checksum"
+            },
+            "Base64 Decoding": {
+                title: "Base64 Decoding",
+                description: "Base64 encodes binary data as ASCII text using 64 characters (A-Z, a-z, 0-9, +, /). Padding with '='. Common in email, URLs, and obfuscation. Each 3 bytes become 4 chars.",
+                usage: "Tools: base64 command, CyberChef, Python base64 module",
+                example: "Decode: SGVsbG8= → Hello"
+            },
+            "Encoding Recognition": {
+                title: "Encoding Recognition",
+                description: "Identifying what encoding/encryption is used by its characteristics - alphabet, length ratios, patterns, magic numbers. Base64, hex, URL encoding all have distinct signatures.",
+                usage: "Indicators: Character set, length, padding, patterns",
+                example: "Base64: [A-Za-z0-9+/=]*, length multiple of 4"
+            },
+            "Data Transformation": {
+                title: "Data Transformation",
+                description: "Converting data from one format to another - encoding/decoding, compression/decompression, encryption/decryption. Understanding the transformation algorithm is key to reversing.",
+                usage: "Approach: Identify algorithm, extract keys/parameters",
+                example: "Transform: Plaintext → Encryption → Ciphertext"
+            },
+            "ROT13 Decoding": {
+                title: "ROT13 Decoding",
+                description: "ROT13 is a Caesar cipher with shift of 13. It reverses itself (apply twice = original). Used traditionally in Usenet for spoilers. A→N, B→O, ..., M→Z, N→A...",
+                usage: "Method: shift each letter by 13 positions",
+                example: "URYYB → HELLO"
+            },
+            "Caesar Cipher": {
+                title: "Caesar Cipher",
+                description: "Substitution cipher where each letter is shifted by fixed positions. Named after Julius Caesar who used shift of 3. ROT13 is Caesar cipher with shift 13.",
+                usage: "Method: Try all 25 shifts (brute force) or analyze frequency",
+                example: "Shift 3: A→D, B→E, C→F..."
+            },
+            "Letter Rotation": {
+                title: "Letter Rotation",
+                description: "Moving letters forward or backward in the alphabet. In ROT13, each letter moves 13 positions. If you go past Z, you wrap around to A.",
+                usage: "Formula: new_char = (old_char + shift) % 26",
+                example: "Rotation: A + 13 = N, B + 13 = O"
+            },
+            "Multi-Key XOR": {
+                title: "Multi-Key XOR",
+                description: "XOR encryption using multiple keys in rotation. More secure than single-key XOR. Key schedule determines which key is used for each byte. Breaking it requires finding key length first.",
+                usage: "Method: Find key length (Kasiski examination), then solve",
+                example: "Keys: [0x42, 0x13, 0x37] rotating for each byte"
+            },
+            "Key Scheduling": {
+                title: "Key Scheduling",
+                description: "Algorithm determining how keys are applied during encryption. In multi-key XOR, it's simple rotation. In AES, it's complex expansion. Understanding the schedule helps break the cipher.",
+                usage: "Analysis: Determine pattern (rotation, expansion, etc.)",
+                example: "Schedule: key[i % num_keys] for byte i"
+            },
+            "Cyclic Encryption": {
+                title: "Cyclic Encryption",
+                description: "Encryption that repeats in cycles - patterns repeat after a certain length (the period). Identifying the cycle length is crucial for breaking cyclic ciphers like multi-key XOR.",
+                usage: "Method: Find period, then treat as separate single-key XORs",
+                example: "Cycle: repeats every N bytes where N = key length"
+            },
+            "ptrace bypass": {
+                title: "Ptrace Bypass",
+                description: "Ptrace is a Linux syscall for process debugging. Programs use PTRACE_TRACEME to detect debuggers. Bypass by modifying ptrace return value, patching the check, or using kernel modules.",
+                usage: "Methods: Hook ptrace, patch binary, use kernel debugger",
+                example: "GDB: catch syscall ptrace, set $rax = 0"
+            },
+            "XOR Decryption": {
+                title: "XOR Decryption",
+                description: "XOR is its own inverse: (A ⊕ B) ⊕ B = A. To decrypt, XOR ciphertext with the same key. Breaking XOR requires finding key through frequency analysis or known plaintext.",
+                usage: "Method: Ciphertext ⊕ Key = Plaintext",
+                example: "Single-byte XOR: try all 256 possible keys"
+            },
+            "Checksum Analysis": {
+                title: "Checksum Analysis",
+                description: "Checksums verify data integrity - simple sums, CRCs, cryptographic hashes. Reversing checksums allows generating valid data that passes validation.",
+                usage: "Types: Simple sum, CRC32, MD5, SHA256",
+                example: "Rolling hash: hash = hash * 31 + char"
+            },
+            "State Machine Analysis": {
+                title: "State Machine Analysis",
+                description: "Control flow flattening turns code into a state machine with a dispatcher. Each state represents a basic block. Analysis involves mapping states, transitions, and finding the original control flow.",
+                usage: "Approach: Map states, identify transitions, reconstruct flow",
+                example: "while(state != EXIT) { switch(state) { case 0:... } }"
+            },
+            "Opaque Predicates": {
+                title: "Opaque Predicates",
+                description: "Conditions that are always true or always false, but look complex. Used to confuse analysis. Example: (x*x + x) % 2 == 0 is always true for integers.",
+                usage: "Detection: Simplify algebraically or use symbolic execution",
+                example: "Always true: x² + x is always even"
+            },
+            "Dead Code Elimination": {
+                title: "Dead Code Elimination",
+                description: "Removing code that doesn't affect program output - functions that return values never used, calculations with no side effects. Helps focus on real logic.",
+                usage: "Identification: No side effects, return unused, unreachable",
+                example: "Function that computes value but result discarded"
+            },
+            "Anti-VM Evasion": {
+                title: "Anti-VM Evasion",
+                description: "Malware detects virtual machines to avoid analysis. Checks CPUID, VM artifacts (files, processes), MAC addresses. Evasion involves hiding VM artifacts.",
+                usage: "Methods: Hide VM files, patch checks, use bare metal",
+                example: "Patch /proc/cpuinfo to remove 'hypervisor'"
+            },
+            "Timing Attack": {
+                title: "Timing Attack",
+                description: "Measuring execution time to infer information. Used in side-channel attacks and anti-debugging. Constant-time programming prevents these attacks.",
+                usage: "Applications: Crypto attacks, anti-debug detection",
+                example: "Compare password char-by-char: different times leak info"
+            },
+            "Code Integrity": {
+                title: "Code Integrity",
+                description: "Checks that code hasn't been modified. Uses hashes (MD5, SHA) of code sections. Tampering changes the hash, triggering protection.",
+                usage: "Bypass: Patch check, compute new hash, or NOP out",
+                example: "if (hash(code) != expected_hash) { exit(); }"
+            },
+            "RC4 Decryption": {
+                title: "RC4 Decryption",
+                description: "RC4 is a stream cipher with KSA (Key Scheduling Algorithm) and PRGA (Pseudo-Random Generation Algorithm). Stateless, fast, but vulnerable when key reused.",
+                usage: "Structure: S-box initialization → shuffle → keystream generation",
+                example: "Decrypt: ciphertext XOR keystream = plaintext"
+            },
+            "MurmurHash3": {
+                title: "MurmurHash3",
+                description: "Fast non-cryptographic hash function. Uses bit mixing, multiplication by constants. Common in hash tables and checksums. Not secure but fast and good distribution.",
+                usage: "Purpose: Hash tables, checksums (not crypto)",
+                example: "Algorithm: multiply, rotate, XOR, mix..."
+            },
+            "Self-Checksum": {
+                title: "Self-Checksum",
+                description: "Program computes hash of its own code to detect modifications. Requires reading own memory or file. Bypass by computing expected hash or patching the comparison.",
+                usage: "Bypass: Compute correct hash, patch check, or NOP",
+                example: "Read own binary, hash code section, compare"
+            },
+            "VM Analysis": {
+                title: "VM Analysis",
+                description: "Analyzing virtual machines used for code protection (VMProtect, Themida). VMs use custom bytecode and interpreters. Requires understanding VM architecture, instruction set, and handler table.",
+                usage: "Approach: Identify VM structure, document ISA, trace execution",
+                example: "VMs like VMProtect, Themida use custom opcodes"
+            },
+            "ISA Documentation": {
+                title: "ISA Documentation",
+                description: "Documenting the Instruction Set Architecture of a VM or processor. Creating a mapping from opcodes to operations. Essential for writing disassemblers and decompilers.",
+                usage: "Method: Trace execution, identify patterns, document handlers",
+                example: "Opcode 0x01 = ADD, 0x02 = SUB, etc."
+            },
+            "Bytecode Disassembly": {
+                title: "Bytecode Disassembly",
+                description: "Converting VM bytecode or intermediate language back to readable assembly or pseudo-code. Requires knowing the instruction format and opcodes.",
+                usage: "Tools: Custom disassemblers, IDA plugins, Python scripts",
+                example: "Read byte → decode opcode → decode operands → print"
+            },
+            "Z3 SMT Solver": {
+                title: "Z3 SMT Solver",
+                description: "Microsoft's Z3 is a Satisfiability Modulo Theories solver. It finds values that satisfy logical constraints. Used in reverse engineering to solve for valid serials, passwords, or paths.",
+                usage: "Define variables, add constraints, call solver",
+                example: "solver.add(x + y == 10, x * y == 21)"
+            },
+            "Symbolic Execution": {
+                title: "Symbolic Execution",
+                description: "Executing code with symbolic values (variables) instead of concrete inputs. Tracks path conditions and constraints. angr and Triton are popular tools.",
+                usage: "Tools: angr, Triton, KLEE",
+                example: "Execute: if (x > 5) creates constraint x > 5"
+            },
+            "Algebraic Analysis": {
+                title: "Algebraic Analysis",
+                description: "Using algebra to simplify or solve mathematical expressions. Includes factoring, equation solving, and recognizing patterns like perfect squares or Pythagorean triples.",
+                usage: "Skills: Equation solving, pattern recognition, simplification",
+                example: "x² + y² = z² → recognize Pythagorean triple"
+            },
+            "Cache Timing": {
+                title: "Cache Timing",
+                description: "Measuring memory access times to infer information. Cache hits are fast (~4 cycles), misses are slow (~200 cycles). Used in side-channel attacks like Spectre and Meltdown.",
+                usage: "Method: Measure access time, infer cache state",
+                example: "Fast access = cache hit = data recently accessed"
+            },
+            "Flush+Reload": {
+                title: "Flush+Reload",
+                description: "Cache side-channel attack primitive. 1) Flush cache line, 2) Let victim run, 3) Reload and measure time. Fast = victim accessed. Works cross-process and VM boundaries.",
+                usage: "Steps: clflush → victim → access → measure",
+                example: "Used to steal crypto keys, spy on activity"
+            },
+            "Spectre Concepts": {
+                title: "Spectre Concepts",
+                description: "Speculative execution attacks that trick CPU into accessing data it shouldn't. Branch predictor misprediction leads to data leakage via cache side-channels. Changed how we think about security.",
+                usage: "Concept: Speculative access → cache side-channel → data leak",
+                example: "Vulnerable code: if (index < size) { y = array[x[index]]; }"
+            },
+            "Unicorn Engine": {
+                title: "Unicorn Engine",
+                description: "Lightweight CPU emulator supporting multiple architectures (x86, ARM, etc.). Used for emulating shellcode, unpacking, and analyzing code without running it natively.",
+                usage: "API: Setup memory, map code, set registers, emulate",
+                example: "Emulate: uc_emu_start(address, until, timeout)"
+            },
+            "Rolling XOR": {
+                title: "Rolling XOR",
+                description: "XOR encryption where the key changes per byte, often based on position or previous data. Position-based: key = f(position). Harder to break than static key.",
+                usage: "Method: key[i] = f(i) or key[i] = f(data[i-1])",
+                example: "op = raw_op ^ (pc & 0x0F) (position-based)"
+            },
+            "State Tracking": {
+                title: "State Tracking",
+                description: "Monitoring and logging program state (registers, memory, flags) during execution. Essential for debugging, emulation, and reverse engineering.",
+                usage: "Approach: Breakpoints, logging, trace capture",
+                example: "Log all register values at each instruction"
+            },
+            "AES S-Box": {
+                title: "AES S-Box",
+                description: "Substitution box in AES encryption - non-linear byte substitution. Provides confusion (hides key-ciphertext relationship). 256-byte lookup table is an AES signature.",
+                usage: "Identification: 256-byte table with specific values",
+                example: "SubBytes: state[i] = sbox[state[i]]"
+            },
+            "Key Schedule": {
+                title: "Key Schedule",
+                description: "Algorithm expanding initial key into round keys for block ciphers. AES uses RotWord, SubWord, and Rcon. Understanding it helps with crypto analysis.",
+                usage: "AES: KeyExpansion generates round keys from cipher key",
+                example: "Round key generation using rotation, substitution, XOR"
+            },
+            "String Extraction": {
+                title: "String Extraction",
+                description: "Finding and extracting encrypted/hidden strings from binaries. Methods include: emulation, hooking decryption functions, or dumping memory at runtime.",
+                usage: "Methods: Emulation, API hooking, memory dumping",
+                example: "Hook: Intercept decryption function, log outputs"
+            },
+            "CFF Deobfuscation": {
+                title: "CFF Deobfuscation",
+                description: "Reversing Control Flow Flattening - converting state machine back to structured code. Involves mapping states, identifying original control flow, and removing dispatcher.",
+                usage: "Approach: State mapping → Flow reconstruction → Simplification",
+                example: "Tool: IDA scripts, DREAM framework"
+            },
+            "Jump Table Decryption": {
+                title: "Jump Table Decryption",
+                description: "CFF often encrypts jump addresses: real_addr = (encrypted ^ key) + offset. Decryption happens at runtime. Requires finding the decryption routine and keys.",
+                usage: "Formula: addr = (encrypted ^ xor_key) + base_offset",
+                example: "Dynamic: jmp_table[i] decrypts to actual address"
+            },
+            "IDA Scripting": {
+                title: "IDA Scripting",
+                description: "Automating reverse engineering tasks with IDAPython or IDC scripts. Used for deobfuscation, renaming, pattern matching, and bulk analysis.",
+                usage: "Language: Python (IDAPython) or IDC",
+                example: "Script: Find all state variables, rename, map transitions"
+            },
+            "Hex Editor": {
+                title: "Hex Editor",
+                description: "Tool for viewing and editing binary files at byte level. Shows raw data in hexadecimal. Essential for examining file structures and binary patches.",
+                usage: "Tools: xxd, hexdump, 010 Editor, Bless",
+                example: "View: xxd crackme1 | less"
+            }
+        };
+
+        // Crackme data
+        // Crackme data - reorganized by difficulty
+        // Binary and source paths are relative to this file (use bin/ and src/)
+        const crackmes = [
+            // BEGINNER LEVELS (1-5)
+            {
+                level: 1,
+                title: "Beginner",
+                subtitle: "Simple hardcoded serial",
+                difficulty: "beginner",
+                techniques: ["strings command", "Static Analysis", "Hex Editor"],
+                serial: "CRACKME-12345-EDU",
+                flag: "CTF{BASE1C_R3V3RS1NG}",
+                description: "Start here! Find the hardcoded serial using basic static analysis.",
+                binary: "bin/crackme1",
+                source: "src/crackme1.cpp",
+                hints: [
+                    "Try using the 'strings' command to find readable text in the binary",
+                    "Look for strings that contain 'CRACKME' or 'SERIAL'",
+                    "The serial is hardcoded in the binary: CRACKME-12345-EDU"
+                ]
+            },
+            {
+                level: 2,
+                title: "Mathematical",
+                subtitle: "Constraint validation",
+                difficulty: "beginner",
+                techniques: ["Debugger", "Constraint Solving", "Pattern Recognition"],
+                serial: "FFFF-1111-ABCD-0000",
+                flag: "CTF{M4TH_M4G1C_R3V3RS1NG}",
+                description: "Use a debugger to trace mathematical validation constraints.",
+                binary: "bin/crackme2",
+                source: "src/crackme2.cpp",
+                hints: [
+                    "Use a debugger like GDB to step through the program",
+                    "Find where the serial is checked and trace the math operations",
+                    "The validation multiplies each digit by its position and sums them"
+                ]
+            },
+            {
+                level: 3,
+                title: "Case Sensitivity",
+                subtitle: "Attention to Detail",
+                difficulty: "beginner",
+                techniques: ["Case-Sensitive Matching", "Exact String Comparison"],
+                serial: "BeginNER-2024-CAsE",
+                flag: "CTF{C4S3_S3NS1T1V1TY_M4TT3RS}",
+                description: "Uppercase and lowercase matter! Match the exact capitalization.",
+                binary: "bin/crackme3",
+                source: "src/crackme3.cpp",
+                hints: [
+                    "Use a debugger to see exactly what the program compares",
+                    "The string comparison is case-sensitive - every character must match exactly",
+                    "The serial is: BeginNER-2024-CAsE"
+                ]
+            },
+            {
+                level: 4,
+                title: "Format Validation",
+                subtitle: "Pattern Recognition",
+                difficulty: "beginner",
+                techniques: ["Format Analysis", "Character Type Checking", "Position Validation"],
+                serial: "FMT-1234-abCD-5678",
+                flag: "CTF{F0RM4T_V4L1D4T10N}",
+                description: "Match the exact format with specific character positions and types.",
+                binary: "bin/crackme4",
+                source: "src/crackme4.cpp",
+                hints: [
+                    "Look at the format: letters-numbers-letters-numbers",
+                    "Each section has specific requirements: FMT (letters), 1234 (digits), abCD (mixed case), 5678 (digits)",
+                    "The full serial is: FMT-1234-abCD-5678"
+                ]
+            },
+            {
+                level: 5,
+                title: "Arithmetic Chain",
+                subtitle: "Sequential Logic",
+                difficulty: "beginner",
+                techniques: ["Arithmetic Patterns", "Sequential Dependencies", "Progressive Logic"],
+                serial: "MATH-15-28-42-56",
+                flag: "CTF{M4TH_CH41N_M4ST3R}",
+                description: "Each number follows from the previous in a mathematical pattern.",
+                binary: "bin/crackme5",
+                source: "src/crackme5.cpp",
+                hints: [
+                    "Look at the differences between consecutive numbers: 28-15=13, 42-28=14, 56-42=14",
+                    "The pattern is not linear - there's a twist after the second number",
+                    "Numbers increase by 13, then by 14, then by 14. Serial: MATH-15-28-42-56"
+                ]
+            },
+            // INTERMEDIATE LEVELS (6-8)
+            {
+                level: 6,
+                title: "Base64 Encoding",
+                subtitle: "Data Encoding",
+                difficulty: "intermediate",
+                techniques: ["Base64 Decoding", "Encoding Recognition", "Data Transformation"],
+                serial: "BASE64-SGVsbG8xMjM=",
+                flag: "CTF{B4S3_64_M4ST3R}",
+                description: "The serial contains Base64 encoded data. Decode to find the pattern!",
+                binary: "bin/crackme6",
+                source: "src/crackme6.cpp",
+                hints: [
+                    "The serial contains a Base64 encoded string after the prefix",
+                    "Decode 'SGVsbG8xMjM=' to see what it says",
+                    "The decoded content is 'Hello123', prepended to make: BASE64-Hello123"
+                ]
+            },
+            {
+                level: 7,
+                title: "ROT13 Cipher",
+                subtitle: "Substitution Cipher",
+                difficulty: "intermediate",
+                techniques: ["ROT13 Decoding", "Caesar Cipher", "Letter Rotation"],
+                serial: "ROT13-URYYB",
+                flag: "CTF{R0T13_C1PH3R}",
+                description: "Classic ROT13 cipher - each letter rotated by 13 positions.",
+                binary: "bin/crackme7",
+                source: "src/crackme7.cpp",
+                hints: [
+                    "ROT13 rotates each letter 13 positions in the alphabet",
+                    "Use 'echo URYYB | tr \"A-Za-z\" \"N-ZA-Mn-za-m\"' to decode",
+                    "URYYB decodes to 'HELLO', so serial is: ROT13-HELLO"
+                ]
+            },
+            {
+                level: 8,
+                title: "Multi-Key XOR",
+                subtitle: "Advanced XOR",
+                difficulty: "intermediate",
+                techniques: ["Multi-Key XOR", "Key Scheduling", "Cyclic Encryption"],
+                serial: "XOR3-115674105663732104762601",
+                flag: "CTF{MULT1_K3Y_X0R}",
+                description: "XOR encryption with 3 rotating keys. More complex than single-key!",
+                binary: "bin/crackme8",
+                source: "src/crackme8.cpp",
+                hints: [
+                    "This uses 3 different XOR keys that rotate cyclically",
+                    "Each digit position uses a different key from the sequence [1, 5, 9]",
+                    "The decrypted serial reads as a date pattern. XOR with key 1, then 5, then 9 cycling"
+                ]
+            },
+            // ADVANCED LEVELS (9-12)
+            {
+                level: 9,
+                title: "Anti-Debugging",
+                subtitle: "ptrace + XOR",
+                difficulty: "advanced",
+                techniques: ["ptrace bypass", "XOR Decryption", "Checksum Analysis"],
+                serial: "CRACKME3-EDUC-ATIO-NALC-RACK",
+                flag: "CTF{4DV4NC3D_R3V3RS3_3NG1N33R1NG}",
+                description: "Bypass ptrace anti-debug and reverse rolling XOR encryption.",
+                binary: "bin/crackme9",
+                source: "src/crackme9.cpp",
+                hints: [
+                    "The program uses ptrace to detect if it's being debugged",
+                    "Patch the ptrace call or use LD_PRELOAD to bypass detection",
+                    "The XOR key changes for each byte - it's a rolling key based on position"
+                ]
+            },
+            {
+                level: 10,
+                title: "Control Flow Flattening",
+                subtitle: "State Machine Obfuscation",
+                difficulty: "advanced",
+                techniques: ["State Machine Analysis", "Opaque Predicates", "Dead Code Elimination"],
+                serial: "CRK4-ANOPQ-000@p-78531",
+                flag: "CTF{0BFUSC4T10N_M4ST3R}",
+                description: "Defeat control flow flattening and identify opaque predicates.",
+                binary: "bin/crackme10",
+                source: "src/crackme10.cpp",
+                hints: [
+                    "Control flow flattening replaces normal code structure with a switch-based state machine",
+                    "Track the state variable and identify which states represent real code paths",
+                    "The dispatcher loop manages state transitions - trace the state variable to find the validation logic"
+                ]
+            },
+            {
+                level: 11,
+                title: "Anti-Analysis",
+                subtitle: "Multiple Anti-Debug",
+                difficulty: "advanced",
+                techniques: ["Anti-VM Evasion", "Timing Attack", "Code Integrity"],
+                serial: "SECURE5-1337-LEET-C0DE-2025",
+                flag: "CTF{4NT1_4N4LYS1S_M4ST3R}",
+                description: "Bypass anti-debug, anti-VM, and timing checks.",
+                binary: "bin/crackme11",
+                source: "src/crackme11.cpp",
+                hints: [
+                    "This binary has multiple anti-analysis techniques: VM detection, timing checks, and integrity verification",
+                    "Check for VM artifacts: registry keys, files, MAC addresses",
+                    "The timing check measures time between instructions - patching or jumping past it defeats this"
+                ]
+            },
+            {
+                level: 12,
+                title: "Ultimate Challenge",
+                subtitle: "All Protection Layers",
+                difficulty: "advanced",
+                techniques: ["RC4 Decryption", "MurmurHash3", "Self-Checksum"],
+                serial: "ULT6-1337-LEET-C0DE-ULT6X",
+                flag: "CTF{ULT1M4T3_R3V3RS3R_M4ST3R}",
+                description: "The ultimate test - combine all techniques learned.",
+                binary: "bin/crackme12",
+                source: "src/crackme12.cpp",
+                hints: [
+                    "This combines RC4 encryption, hashing, and self-checksumming",
+                    "The serial is encrypted with RC4 - find the key in the binary",
+                    "MurmurHash3 validates the decrypted serial - hash must match the embedded hash"
+                ]
+            },
+            // EXPERT LEVELS (13-18)
+            {
+                level: 13,
+                title: "VM Obfuscation",
+                subtitle: "Custom Bytecode VM",
+                difficulty: "expert",
+                techniques: ["VM Analysis", "ISA Documentation", "Bytecode Disassembly"],
+                serial: "VM7-1337-LEET-C0DE",
+                flag: "CTF{VM_D3V1RTU4L1Z4T10N}",
+                description: "Reverse engineer a custom virtual machine with encrypted opcodes.",
+                binary: "bin/crackme13",
+                source: "src/crackme13.cpp",
+                hints: [
+                    "The binary contains a custom virtual machine with its own instruction set",
+                    "Find the VM handler table - each opcode maps to a handler function",
+                    "Document the bytecode format and handlers, then emulate to find the validation logic"
+                ]
+            },
+            {
+                level: 14,
+                title: "Symbolic Predicates",
+                subtitle: "Mathematical Obfuscation",
+                difficulty: "expert",
+                techniques: ["Z3 SMT Solver", "Symbolic Execution", "Algebraic Analysis"],
+                serial: "AAA9-  @- <D- +-1",
+                flag: "CTF{SYMB0L1C_M4TH_M4ST3R}",
+                description: "Challenge symbolic execution with mathematical constraints.",
+                binary: "bin/crackme14",
+                source: "src/crackme14.cpp",
+                hints: [
+                    "The validation uses complex mathematical equations that are hard to solve by hand",
+                    "Use symbolic execution or a solver like Z3 to find valid input",
+                    "Extract constraints: each character position has specific mathematical relationships"
+                ]
+            },
+            {
+                level: 15,
+                title: "Timing Side-Channel",
+                subtitle: "Microarchitectural",
+                difficulty: "expert",
+                techniques: ["Cache Timing", "Flush+Reload", "Spectre Concepts"],
+                serial: "TIME9-1337-LEET-C0DE",
+                flag: "CTF{T1M1NG_S1D3_CH4NN3L_M4ST3R}",
+                description: "Learn cache timing attacks and side-channel vulnerabilities.",
+                binary: "bin/crackme15",
+                source: "src/crackme15.cpp",
+                hints: [
+                    "The timing check measures execution time of the validation loop",
+                    "Brute-force each character - correct characters will have measurably different timing",
+                    "The comparison is character-by-character, leaking information through timing"
+                ]
+            },
+            {
+                level: 16,
+                title: "Emulation Challenge",
+                subtitle: "OALabs Unicorn Research",
+                difficulty: "expert",
+                techniques: ["Unicorn Engine", "Rolling XOR", "State Tracking"],
+                serial: "EMU10-11111111-22222222-33333333-12345678",
+                flag: "CTF{UN1C0RN_3MUL4T0R_M4ST3R}",
+                description: "Based on OALabs pemulator research - emulate virtualized code.",
+                binary: "bin/crackme16",
+                source: "src/crackme16.cpp",
+                hints: [
+                    "The code is virtualized - runs in a custom emulator inside the binary",
+                    "Find the emulator state initialization and the encrypted bytecode",
+                    "Use Unicorn to emulate the bytecode or find and hook the decryption routine"
+                ]
+            },
+            {
+                level: 17,
+                title: "String Encryption",
+                subtitle: "OALabs AES Research",
+                difficulty: "expert",
+                techniques: ["AES S-Box", "Key Schedule", "String Extraction"],
+                serial: "CRYPT11-ef79e6142f6d33baba34ec859cba59ba",
+                flag: "CTF{STR1NG_D3CRYPT10N_M4ST3R}",
+                description: "Inspired by Latrodectus - AES-inspired string encryption.",
+                binary: "bin/crackme17",
+                source: "src/crackme17.cpp",
+                hints: [
+                    "Strings are encrypted using a modified AES algorithm",
+                    "Find the AES S-box and key schedule implementation",
+                    "The key is derived from a hardcoded value in the binary"
+                ]
+            },
+            {
+                level: 18,
+                title: "Control Flow Flattening",
+                subtitle: "OALabs Lumma Research",
+                difficulty: "expert",
+                techniques: ["CFF Deobfuscation", "Jump Table Decryption", "IDA Scripting"],
+                serial: "CFF12-1337-LEET-C0DE",
+                flag: "CTF{C0NTR0L_FL0W_D3F1L3R}",
+                description: "Based on Lumma stealer research - defeat CFF and opaque predicates.",
+                hints: [
+                    "This uses advanced control flow flattening with encrypted jump tables",
+                    "Identify the state variable and dispatcher switch statement",
+                    "The jump targets are decrypted at runtime using XOR with a key derived from the state"
+                ]
+            },
+            {
+                level: 18,
+                title: "Control Flow Flattening",
+                subtitle: "OALabs Lumma Research",
+                difficulty: "expert",
+                techniques: ["CFF Deobfuscation", "Jump Table Decryption", "IDA Scripting"],
+                serial: "CFF12-1337-LEET-C0DE",
+                flag: "CTF{C0NTR0L_FL0W_D3F1L3R}",
+                description: "Based on Lumma stealer research - defeat CFF and opaque predicates.",
+                binary: "bin/crackme18",
+                source: "src/crackme18.cpp",
+                hints: [
+                    "This uses advanced control flow flattening with encrypted jump tables",
+                    "Identify the state variable and dispatcher switch statement",
+                    "The jump targets are decrypted at runtime using XOR with a key derived from the state"
+                ]
+            }
+        ];
+
+        // Toggle spoiler visibility
+        function toggleSpoiler(container) {
+            const content = container.querySelector('.spoiler-content');
+            if (content) {
+                content.classList.toggle('revealed');
+            }
+        }
+
+        // Toggle hints visibility
+        function toggleHints(level) {
+            const hintList = document.getElementById(`hints-${level}`);
+            if (hintList) {
+                hintList.style.display = hintList.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        // Reveal a specific hint
+        function revealHint(level, hintIndex) {
+            const hintElement = document.getElementById(`hint-${level}-${hintIndex}`);
+            const crackme = crackmes.find(c => c.level === level);
+            
+            if (hintElement && crackme && crackme.hints && crackme.hints[hintIndex]) {
+                hintElement.textContent = crackme.hints[hintIndex];
+                hintElement.classList.add('revealed');
+                hintElement.onclick = null; // Remove click handler after revealing
+            }
+        }
+
+        // Filter videos by technique
+        function filterVideosByTechnique(technique) {
+            const container = document.getElementById('video-tutorials-list');
+            if (!container) return;
+            
+            const filtered = videoTutorials.filter(v => 
+                v.concepts.some(c => c.toLowerCase().includes(technique.toLowerCase()))
+            );
+            
+            if (filtered.length > 0) {
+                container.innerHTML = filtered.map(v => `
+                    <li style="margin-bottom: 0.75rem; padding-left: 1.5rem;">
+                        <a href="${v.url}" target="_blank" style="color: var(--primary);">
+                            <strong>${v.title}</strong>
+                        </a>
+                        <span style="color: #888;"> by ${v.author}</span>
+                        <br>
+                        <span style="color: #666; font-size: 0.8rem;">
+                            Concepts: ${v.concepts.join(', ')} | Levels: ${v.levels}
+                        </span>
+                    </li>
+                `).join('');
+                // Scroll to videos section
+                document.getElementById('resources')?.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Restore spoiler states from localStorage - DISABLED to always start hidden
+        function restoreSpoilerStates() {
+            // All spoilers start hidden by default
+            // To change this behavior, uncomment the code below:
+            /*
+            document.querySelectorAll('.spoiler-content').forEach(content => {
+                const id = content.id;
+                if (id && localStorage.getItem(id) === 'revealed') {
+                    content.classList.add('revealed');
+                }
+            });
+            */
+        }
+
+        // Reveal all spoilers at once
+        function revealAllSpoilers() {
+            document.querySelectorAll('.spoiler-content').forEach(content => {
+                content.classList.add('revealed');
+            });
+        }
+
+        // Hide all spoilers
+        function hideAllSpoilers() {
+            document.querySelectorAll('.spoiler-content').forEach(content => {
+                content.classList.remove('revealed');
+            });
+        }
+
+        // Video tutorials for learning concepts (not specific to any crackme)
+        const videoTutorials = [
+            // Beginner - strings, static analysis, hex editing
+            {
+                title: "Reverse Engineering Introduction",
+                author: "LiveOverflow",
+                url: "https://www.youtube.com/watch?v=28JHPOUZvDw",
+                concepts: ["strings command", "Static Analysis", "Hex Editor"],
+                levels: "1-5"
+            },
+            {
+                title: "Ghidra Tutorial - Solving a Simple Crackme",
+                author: "stacksmashing",
+                url: "https://www.youtube.com/watch?v=fTGTnrgjuGA",
+                concepts: ["Static Analysis", "Hex Editor"],
+                levels: "1-5"
+            },
+            // Intermediate - debuggers, encoding
+            {
+                title: "IDA Debugging Part 1 - Solving a CrackMe",
+                author: "OALabs",
+                url: "https://www.youtube.com/watch?v=tt15P5Om3Zg",
+                concepts: ["Debugger"],
+                levels: "6-8"
+            },
+            {
+                title: "x64dbg Crackme Tutorial",
+                author: "Stodachon",
+                url: "https://www.youtube.com/watch?v=Ger0iKQLqu8",
+                concepts: ["Debugger", "Pattern Recognition"],
+                levels: "6-8"
+            },
+            {
+                title: "Base64 Encoding Explained",
+                author: "Stephen Blum",
+                url: "https://www.youtube.com/watch?v=cq83Czbo82A",
+                concepts: ["Base64 Decoding", "Encoding Recognition"],
+                levels: "6"
+            },
+            {
+                title: "ROT13 Cipher",
+                author: "Zach's Math Zone",
+                url: "https://www.youtube.com/watch?v=6NFzLZHRDuk",
+                concepts: ["ROT13 Decoding", "Caesar Cipher"],
+                levels: "7"
+            },
+            {
+                title: "Linux ROT13 Command Line",
+                author: "John Hammond",
+                url: "https://www.youtube.com/watch?v=WVazel70ZzM",
+                concepts: ["ROT13 Linux", "tr command", "Command Line"],
+                levels: "7"
+            },
+            {
+                title: "XOR Encryption Basics",
+                author: "Srijon Basak",
+                url: "https://www.youtube.com/watch?v=SC3cjq-t1Yc",
+                concepts: ["Multi-Key XOR", "XOR Decryption"],
+                levels: "8"
+            },
+            // Advanced - anti-debugging, obfuscation
+            {
+                title: "x64dbg Crackme Tutorial",
+                author: "Stodachon",
+                url: "https://www.youtube.com/watch?v=Ger0iKQLqu8",
+                concepts: ["ptrace bypass", "Anti-VM Evasion"],
+                levels: "9-12"
+            },
+            {
+                title: "Control Flow Flattening Deobfuscation",
+                author: "rev.ng",
+                url: "https://www.youtube.com/watch?v=oBfxa9xv24A",
+                concepts: ["State Machine Analysis", "Opaque Predicates", "Dead Code Elimination", "CFF Deobfuscation"],
+                levels: "10, 18"
+            },
+            {
+                title: "Anti-Debugging Techniques",
+                author: "OALabs",
+                url: "https://www.youtube.com/watch?v=adAr0KBJm4U",
+                concepts: ["ptrace bypass", "Timing Attack", "Code Integrity"],
+                levels: "9, 11"
+            },
+            {
+                title: "RC4 Encryption Explained",
+                author: "Satish C J",
+                url: "https://www.youtube.com/watch?v=ZYTECJ8p6I8",
+                concepts: ["RC4 Decryption"],
+                levels: "12"
+            },
+            // Expert - VM, symbolic execution, side channels
+            {
+                title: "VM Obfuscation Analysis",
+                author: "OALabs",
+                url: "https://www.youtube.com/watch?v=SulC2l1Dvbo",
+                concepts: ["VM Analysis", "ISA Documentation", "Bytecode Disassembly"],
+                levels: "13"
+            },
+            {
+                title: "Z3 Solver for Reverse Engineering",
+                author: "All things reversed",
+                url: "https://www.youtube.com/watch?v=kW8TyaBH5wI",
+                concepts: ["Z3 SMT Solver", "Symbolic Execution"],
+                levels: "14"
+            },
+            {
+                title: "Side Channel Attack Tutorial",
+                author: "Whiteboard Security",
+                url: "https://www.youtube.com/watch?v=3ynEvRldygY",
+                concepts: ["Cache Timing", "Flush+Reload", "Spectre Concepts"],
+                levels: "15"
+            },
+            {
+                title: "Unicorn Engine Tutorial",
+                author: "OALabs",
+                url: "https://www.youtube.com/watch?v=-CNy4qh08iU",
+                concepts: ["Unicorn Engine", "Rolling XOR"],
+                levels: "16"
+            },
+            {
+                title: "Reverse Engineering AES",
+                author: "Uriel Kosayev",
+                url: "https://www.youtube.com/watch?v=kqDILID1UF8",
+                concepts: ["AES S-Box", "Key Schedule", "String Extraction"],
+                levels: "17"
+            }
+        ];
+
+        // Render video tutorials in resources section
+        function renderVideoTutorials() {
+            const container = document.getElementById('video-tutorials-list');
+            if (!container) return;
+            
+            container.innerHTML = videoTutorials.map(v => `
+                <li style="margin-bottom: 0.75rem; padding-left: 1.5rem;">
+                    <a href="${v.url}" target="_blank" style="color: var(--primary);">
+                        <strong>${v.title}</strong>
+                    </a>
+                    <span style="color: #888;"> by ${v.author}</span>
+                    <br>
+                    <span style="color: #666; font-size: 0.8rem;">
+                        Concepts: ${v.concepts.join(', ')} | Levels: ${v.levels}
+                    </span>
+                </li>
+            `).join('');
+        }
+
+        // Create matrix rain effect
+        function createMatrixRain() {
+            const bg = document.getElementById('matrix-bg');
+            const chars = '01アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン';
+            
+            for (let i = 0; i < 20; i++) {
+                const column = document.createElement('div');
+                column.className = 'matrix-column';
+                column.style.left = Math.random() * 100 + '%';
+                column.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                column.style.animationDelay = (Math.random() * 5) + 's';
+                column.style.opacity = Math.random() * 0.5 + 0.1;
+                
+                let text = '';
+                for (let j = 0; j < 50; j++) {
+                    text += chars[Math.floor(Math.random() * chars.length)] + '<br>';
+                }
+                column.innerHTML = text;
+                bg.appendChild(column);
+            }
+        }
+
+        // Render crackme cards
+        function renderCrackmes(filter = 'all') {
+            const grid = document.getElementById('crackme-grid');
+            grid.innerHTML = '';
+
+            // HTML escape function to handle special characters
+            function escapeHtml(text) {
+                return text
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;')
+                    .replace(/ /g, '&nbsp;');
+            }
+
+            const filtered = filter === 'all' 
+                ? crackmes 
+                : crackmes.filter(c => c.difficulty === filter);
+
+            filtered.forEach(crackme => {
+                const card = document.createElement('div');
+                card.className = 'crackme-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="level-badge level-${crackme.difficulty}">Level ${crackme.level}</span>
+                        <h3 class="card-title">${crackme.title}</h3>
+                        <p class="card-subtitle">${crackme.subtitle}</p>
+                    </div>
+                    <div class="card-body">
+                        <p style="margin-bottom: 1rem; color: #aaa;">${crackme.description}</p>
+                        <div class="techniques">
+                            <div class="techniques-title">Techniques</div>
+                            <div class="technique-list">
+                                ${crackme.techniques.map(t => `<span class="technique-tag" onclick="filterVideosByTechnique('${t}')" title="Click to see related videos">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                        <div class="serial-box">
+                            <div class="serial-label">Valid Serial:</div>
+                            <div class="spoiler-container" onclick="toggleSpoiler(this)">
+                                <div class="spoiler-content preserve-spaces" id="serial-${crackme.level}">${escapeHtml(crackme.serial)}</div>
+                                <div class="spoiler-hint">Click to Reveal</div>
+                            </div>
+                        </div>
+                        <div class="serial-box">
+                            <div class="serial-label">Flag:</div>
+                            <div class="spoiler-container" onclick="toggleSpoiler(this)">
+                                <div class="spoiler-content" id="flag-${crackme.level}">${escapeHtml(crackme.flag)}</div>
+                                <div class="spoiler-hint">Click to Reveal</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <a href="${crackme.binary}" class="btn btn-primary" download>Download Binary</a>
+                        <a href="${crackme.source}" class="btn btn-secondary" download>Download Source</a>
+                        ${crackme.hints ? `<button class="btn btn-hint" onclick="toggleHints(${crackme.level})">💡 Hints (${crackme.hints.length})</button>` : ''}
+                        <a href="#resources" class="btn btn-secondary">Learn More</a>
+                    </div>
+                    ${crackme.hints ? `
+                    <div class="hint-box" style="display: none;" id="hints-${crackme.level}">
+                        <div class="hint-list">
+                            ${crackme.hints.map((hint, i) => `
+                                <div class="hint-item" id="hint-${crackme.level}-${i}" onclick="revealHint(${crackme.level}, ${i})">
+                                    Click to reveal hint ${i + 1}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderCrackmes(this.dataset.filter);
+            });
+        });
+
+        // Show source modal (placeholder)
+        function showSource(level) {
+            const modal = document.getElementById('source-modal');
+            const title = document.getElementById('modal-title');
+            const code = document.getElementById('modal-code');
+            
+            title.textContent = `Level ${level} - Source Code`;
+            code.textContent = `Source code for crackme${level}.cpp is available in the repository.\n\nThe commented source includes:\n- Detailed explanations of the protection mechanisms\n- Step-by-step walkthroughs\n- Learning resources and references\n- Reverse engineering tips\n\nDownload the complete source from the GitHub repository.`;
+            
+            modal.classList.add('active');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('source-modal').classList.remove('active');
+        }
+
+        // Close modal on background click
+        document.getElementById('source-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createMatrixRain();
+            renderCrackmes();
+            renderVideoTutorials();
+            // Update level count dynamically
+            document.getElementById('level-count').textContent = crackmes.length;
+            // Restore spoiler states after cards are rendered
+            setTimeout(restoreSpoilerStates, 100);
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
